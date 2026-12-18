@@ -330,6 +330,19 @@ static BOOL NJIsSyntheticGameControllerDevice(IOHIDDeviceRef device) {
             }
     }
     _manualMapping = oldMapping;
+    [self rememberManualMapping];
+}
+
+// Remember only the mapping the user chose (by hand, or with a "switch to
+// mapping" button), never one that was activated automatically because an
+// application with a matching name came to the front. Previously the
+// mappings list stored whichever mapping was active last, so after a
+// restart the last per-application mapping became the fallback for every
+// other application.
+- (void)rememberManualMapping {
+    NSInteger idx = [self indexOfMapping:_manualMapping];
+    if (idx != NSNotFound)
+        [NSUserDefaults.standardUserDefaults setInteger:idx forKey:@"selected"];
 }
 
 - (void)activateMappingForcibly:(NJMapping *)mapping {
@@ -355,6 +368,7 @@ static BOOL NJIsSyntheticGameControllerDevice(IOHIDDeviceRef device) {
     if (mapping == _currentMapping)
         return;
     _manualMapping = mapping;
+    [self rememberManualMapping];
     [self activateMappingForcibly:mapping];
 }
 
@@ -364,6 +378,9 @@ static BOOL NJIsSyntheticGameControllerDevice(IOHIDDeviceRef device) {
     for (NJMapping *mapping in _mappings)
         [ary addObject:[mapping serialize]];
     [NSUserDefaults.standardUserDefaults setObject:ary forKey:@"mappings"];
+    // Mappings may have been added, moved or removed: keep the stored
+    // index pointing at the same manual mapping.
+    [self rememberManualMapping];
 }
 
 - (void)postLoadProcess {

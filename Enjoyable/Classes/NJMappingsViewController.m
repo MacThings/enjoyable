@@ -188,7 +188,9 @@ static const NSInteger NJMappingPopoverMaxVisibleRows = 8;
     [self.mappingList selectRowIndexes:[NSIndexSet indexSetWithIndex:(NSUInteger)index]
                  byExtendingSelection:NO];
     [self.mappingList scrollRowToVisible:index];
-    [NSUserDefaults.standardUserDefaults setInteger:index forKey:@"selected"];
+    // The stored selection is now kept by NJInputController
+    // (rememberManualMapping), so it is not overwritten by automatic
+    // per-application switches.
 }
 
 - (void)tableViewSelectionDidChange:(NSNotification *)note {
